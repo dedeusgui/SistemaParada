@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ParadaMed Timeline</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">controle de parada médica</p>
+          <h1>Timeline rápida, precisa e pronta para celular.</h1>
+          <p class="hero-text">
+            Registre RCP, medicações, choques, equipe e evolução do atendimento em ordem cronológica,
+            com alertas locais e relatório final salvo no navegador.
+          </p>
+        </div>
+        <div class="hero-status">
+          <div class="status-block">
+            <span class="label">Tempo total</span>
+            <strong id="elapsedDisplay">00:00</strong>
+          </div>
+          <div class="status-block">
+            <span class="label">Ciclo atual</span>
+            <strong id="cycleDisplay">0</strong>
+          </div>
+          <div class="status-block accent">
+            <span class="label">Próximo alerta</span>
+            <strong id="nextAlertDisplay">Sem atendimento</strong>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="panel live-panel">
+          <div class="panel-head">
+            <div>
+              <p class="section-kicker">atendimento em andamento</p>
+              <h2 id="caseTitle">Nenhuma parada ativa</h2>
+            </div>
+            <span class="badge" id="caseStatusBadge">Pronto</span>
+          </div>
+
+          <div class="alert-strip" id="alertStrip">
+            <strong>Sem alertas ativos.</strong>
+            <span>Inicie um atendimento para monitorar ciclos, doses e ritmo.</span>
+          </div>
+
+          <div class="live-grid">
+            <article class="metric">
+              <span class="label">Início</span>
+              <strong id="startedAtDisplay">--:--</strong>
+            </article>
+            <article class="metric">
+              <span class="label">Próxima adrenalina</span>
+              <strong id="nextMedicationDisplay">--</strong>
+            </article>
+            <article class="metric">
+              <span class="label">Próxima checagem</span>
+              <strong id="nextPulseDisplay">--</strong>
+            </article>
+            <article class="metric">
+              <span class="label">Choques</span>
+              <strong id="shockCountDisplay">0</strong>
+            </article>
+          </div>
+
+          <div class="primary-actions">
+            <button class="action action-primary" id="startCaseBtn">Iniciar parada</button>
+            <button class="action" id="endCaseBtn">Encerrar atendimento</button>
+            <button class="action" id="markRoscBtn">Registrar RCE</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head compact">
+            <div>
+              <p class="section-kicker">ações rápidas</p>
+              <h2>1 toque para registrar</h2>
+            </div>
+          </div>
+
+          <div class="quick-actions">
+            <button class="quick-btn" data-action="rcp_start">Início da RCP</button>
+            <button class="quick-btn" data-action="pulse_check">Checagem de pulso</button>
+            <button class="quick-btn" data-action="rescuer_change">Troca de reanimador</button>
+            <button class="quick-btn" data-action="note">Evento livre</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head compact">
+            <div>
+              <p class="section-kicker">registro assistido</p>
+              <h2>Dados detalhados</h2>
+            </div>
+          </div>
+
+          <form id="detailForm" class="detail-form">
+            <label>
+              Tipo de registro
+              <select id="eventType">
+                <option value="medication">Medicação</option>
+                <option value="shock">Choque</option>
+                <option value="note">Evento livre</option>
+                <option value="pulse_check">Checagem de ritmo/pulso</option>
+                <option value="rescuer_change">Troca de reanimador</option>
+              </select>
+            </label>
+
+            <label>
+              Descrição / medicação
+              <input id="eventLabel" type="text" placeholder="Ex.: Adrenalina" maxlength="60" />
+            </label>
+
+            <div class="split-fields">
+              <label>
+                Dose / energia
+                <input id="eventValue" type="text" placeholder="Ex.: 1mg ou 200J" maxlength="30" />
+              </label>
+              <label>
+                Responsável
+                <input id="eventBy" type="text" placeholder="Nome ou função" maxlength="40" />
+              </label>
+            </div>
+
+            <label>
+              Observação
+              <textarea id="eventNotes" rows="3" placeholder="Detalhe curto do evento"></textarea>
+            </label>
+
+            <button class="action action-secondary" type="submit">Registrar evento</button>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="section-kicker">linha do tempo</p>
+              <h2>Sequência cronológica</h2>
+            </div>
+            <button class="ghost-btn" id="copyReportBtn">Copiar relatório</button>
+          </div>
+          <div id="timelineEmpty" class="empty-state">Nenhum evento registrado.</div>
+          <ol id="timelineList" class="timeline"></ol>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="section-kicker">relatório</p>
+              <h2>Resumo pós-atendimento</h2>
+            </div>
+            <div class="panel-actions">
+              <button class="ghost-btn" id="downloadJsonBtn">Baixar JSON</button>
+              <button class="ghost-btn" id="clearHistoryBtn">Limpar histórico</button>
+            </div>
+          </div>
+
+          <div class="summary-grid">
+            <article class="summary-item">
+              <span>Duração total</span>
+              <strong id="summaryDuration">--</strong>
+            </article>
+            <article class="summary-item">
+              <span>Ciclos</span>
+              <strong id="summaryCycles">0</strong>
+            </article>
+            <article class="summary-item">
+              <span>Medicações</span>
+              <strong id="summaryMeds">0</strong>
+            </article>
+            <article class="summary-item">
+              <span>Choques</span>
+              <strong id="summaryShocks">0</strong>
+            </article>
+            <article class="summary-item">
+              <span>RCE em</span>
+              <strong id="summaryRosc">--</strong>
+            </article>
+          </div>
+
+          <div class="history-block">
+            <div class="history-head">
+              <h3>Histórico local</h3>
+              <span id="historyCount">0 atendimentos</span>
+            </div>
+            <div id="historyList" class="history-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="timelineItemTemplate">
+      <li class="timeline-item">
+        <div class="timeline-time"></div>
+        <div class="timeline-card">
+          <div class="timeline-head">
+            <strong class="timeline-title"></strong>
+            <span class="timeline-relative"></span>
+          </div>
+          <p class="timeline-meta"></p>
+          <p class="timeline-notes"></p>
+        </div>
+      </li>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
